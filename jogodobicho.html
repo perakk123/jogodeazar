@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Bank - Jogo de Azar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .status-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .status-item {
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #saldo-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #divida-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .status-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.8em;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-loan {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-simple {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-bomb {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-pay {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+
+        .btn-see-debt {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+            grid-column: 1 / -1;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #333;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 STATUS BANK</h1>
+            <p class="subtitle">Sua plataforma de jogos de azar</p>
+        </div>
+
+        <div class="status-box">
+            <div class="status-item" id="saldo-box">
+                <div class="status-label">💵 SALDO</div>
+                <div class="status-value" id="saldo"></div>
+            </div>
+            <div class="status-item" id="divida-box">
+                <div class="status-label">📊 DÍVIDA</div>
+                <div class="status-value" id="divida"></div>
+            </div>
+        </div>
+
+        <div class="buttons-grid">
+            <button class="btn-loan" onclick="emprestimo()">💳 Empréstimo</button>
+            <button class="btn-simple" onclick="apostar()">🎲 Aposta Simples</button>
+            <button class="btn-bomb" onclick="jogoBomba()">💣 Jogo da Bomba</button>
+            <button class="btn-pay" onclick="pagarDivida()">✅ Pagar Dívida</button>
+            <button class="btn-see-debt" onclick="verDivida()">👁️ Ver Dívida</button>
+        </div>
+
+        <div class="info-box">
+            <strong>📋 Como Jogar:</strong><br>
+            • Aposta Simples: Adivinhe um número de 1 a 5<br>
+            • Jogo da Bomba: Múltiplas rodadas, 50% de ganho por acerto<br>
+            • Empréstimo: Pegue dinheiro, mas a dívida dobra!
+        </div>
+    </div>
+
+    <script>
+        let saldo = 10;
+        let divida = 0;
+
+        function atualizarTela() {
+            document.getElementById("saldo").innerText = saldo + " reais";
+            document.getElementById("divida").innerText = divida + " reais";
+        }
+
+        function emprestimo() {
+            let valor = parseInt(prompt("💳 Digite o valor do empréstimo:"));
+
+            if (isNaN(valor) || valor <= 0) {
+                alert("❌ Valor inválido!");
+                return;
+            }
+
+            saldo += valor;
+            divida += valor * 2;
+
+            alert(`✅ Empréstimo de ${valor} reais realizado!\n⚠️ Sua dívida agora é de ${divida} reais!`);
+            atualizarTela();
+        }
+
+        function pagarDivida() {
+            if (divida <= 0) {
+                alert("✅ Você não tem dívida!");
+                return;
+            }
+
+            let valor = parseInt(prompt(`💰 Sua dívida é ${divida} reais.\nQuanto deseja pagar?`));
+
+            if (isNaN(valor) || valor <= 0) {
+                alert("❌ Valor inválido!");
+                return;
+            }
+
+            if (valor > saldo) {
+                alert("❌ Você não tem saldo suficiente!");
+                return;
+            }
+
+            saldo -= valor;
+            divida -= valor;
+
+            if (divida < 0) divida = 0;
+
+            alert(`✅ Pagamento de ${valor} reais realizado!\n💵 Dívida restante: ${divida} reais`);
+            atualizarTela();
+        }
+
+        function apostar() {
+            let aposta = parseInt(prompt("🎲 Quanto deseja apostar?"));
+
+            if (isNaN(aposta) || aposta <= 0) return;
+            if (aposta > saldo) {
+                alert("❌ Saldo insuficiente!");
+                return;
+            }
+
+            let numero = parseInt(prompt("🎲 Escolha um número de 1 a 5:"));
+            
+            if (isNaN(numero) || numero < 1 || numero > 5) {
+                alert("❌ Número inválido!");
+                return;
+            }
+
+            let sorteado = Math.floor(Math.random() * 5) + 1;
+
+            if (numero === sorteado) {
+                saldo += aposta;
+                alert(`🎉 VOCÊ GANHOU!\nNúmero sorteado: ${sorteado}\n💰 Saldo agora: ${saldo} reais`);
+            } else {
+                saldo -= aposta;
+                alert(`😢 VOCÊ PERDEU!\nNúmero sorteado: ${sorteado}\n💵 Saldo agora: ${saldo} reais`);
+            }
+
+            atualizarTela();
+        }
+
+        function jogoBomba() {
+            let aposta = parseInt(prompt("💣 Quanto deseja apostar no Jogo da Bomba?"));
+
+            if (isNaN(aposta) || aposta <= 0) return;
+            if (aposta > saldo) {
+                alert("❌ Saldo insuficiente!");
+                return;
+            }
+
+            saldo -= aposta;
+            let ganho = aposta;
+            let rodada = 0;
+            let jogando = true;
+
+            while (jogando) {
+                rodada++;
+                let escolha = prompt(`💣 RODADA ${rodada}\n💎 Ganho atual: ${ganho} reais\n\nEscolha um número de 1 a 5\n(ou digite 'sair')`);
+
+                if (escolha === null || escolha.toLowerCase() === "sair") {
+                    saldo += ganho;
+                    alert(`🎉 VOCÊ SAIU!\n💰 Ganho: ${ganho} reais\n👝 Saldo total: ${saldo} reais`);
+                    break;
+                }
+
+                if (escolha.trim() === "" || isNaN(escolha)) {
+                    alert("❌ Digite um número válido!");
+                    continue;
+                }
+
+                let numero = parseInt(escolha);
+
+                if (numero < 1 || numero > 5) {
+                    alert("❌ Escolha entre 1 e 5!");
+                    continue;
+                }
+
+                let bomba = Math.floor(Math.random() * 5) + 1;
+
+                if (numero === bomba) {
+                    alert(`💣 BOMBA! Você perdeu tudo nesta rodada!\n😢 Ganho perdido: ${ganho - aposta} reais`);
+                    jogando = false;
+                } else {
+                    ganho += Math.floor(aposta * 0.5);
+                    alert(`💎 DIAMANTE!\nGanho agora: ${ganho} reais`);
+                }
+            }
+
+            atualizarTela();
+        }
+
+        function verDivida() {
+            if (divida <= 0) {
+                alert("✅ Você não tem dívidas!");
+            } else {
+                alert(`📊 Sua dívida atual é: ${divida} reais`);
+            }
+        }
+
+        atualizarTela();
+    </script>
+</body>
+</html>
